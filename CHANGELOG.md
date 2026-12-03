@@ -4,7 +4,9 @@ All notable changes are recorded here, newest first, following
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions use the display form `X.XX.XXX`; the package
 metadata carries the PEP 440 form (`0.01.000` is `0.1.0`).
 
-## [Unreleased]
+## [1.05.001] - 2026-12-03
+
+A patch release: one defect is fixed, and no public name, signature or result field changes (`docs/api-policy.md`); a call that does not meet the defect returns what 1.5.0 returned.
 
 ### Fixed
 
