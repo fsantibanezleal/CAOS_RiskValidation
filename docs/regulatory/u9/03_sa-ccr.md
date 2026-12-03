@@ -24,10 +24,10 @@ multiplier, pfe, ead, alpha)`. The multiplier is 1 for $V-C\ge 0$ and, as the co
 
 ## Duration, delta, maturity factor
 
-$$SD=\frac{e^{-0.05\,S}-e^{-0.05\,E}}{0.05}\quad(\text{CRE52.34}),\qquad MF^{\text{unmargined}}=\sqrt{\min\{M,1\}},\quad MF^{\text{margined}}=\tfrac32\sqrt{\tfrac{MPoR}{250}}\quad(\text{CRE52.48, CRE52.52})$$
+$$SD=\frac{e^{-0.05\,S}-e^{-0.05\,E}}{0.05}\quad(\text{CRE52.34}),\qquad MF^{\text{unmargined}}=\sqrt{\min\{\max\{M,\tfrac{10}{250}\},1\}},\quad MF^{\text{margined}}=\tfrac32\sqrt{\tfrac{MPoR}{250}}\quad(\text{CRE52.48, CRE52.52})$$
 
 Symbols: $S$ and $E$ the start and end of the trade in years (a started trade has $S=0$, the caller's), $M$ the residual maturity in years, MPoR in
-business days with 250 to the year. The MPoR floor of 10 business days (CRE52.50) is the caller's: `maturity_factor` does not raise a shorter MPoR.
+business days with 250 to the year. The unmargined factor floors $M$ at ten business days, $10/250=0.04$ years (CRE52.48: "floored at ten business days"), so a transaction with less than that left, down to $M=0$, has $MF=\sqrt{0.04}=0.2$ (at $M=0.01$ the factor was 0.1 in 1.5.0); every maturity at or above the floor is unchanged, and the supervisory duration and the bucket still read the trade's own dates. The MPoR floor of 10 business days (CRE52.50) is the caller's: `maturity_factor` does not raise a shorter MPoR.
 
 Supervisory delta (CRE52.38 to CRE52.41): $\pm 1$ for a linear trade (a payer swap +1, a receiver -1; for credit, protection bought +1 and sold -1, the signs the printed
 add-ons 106, -280 and 168 of CRE99 netting set 2 imply); options by bought or sold call or put, with $d=\dfrac{\ln(P/K)+\tfrac12\sigma^2T}{\sigma\sqrt T}$:
