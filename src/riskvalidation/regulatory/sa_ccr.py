@@ -6,15 +6,15 @@ dossier 01 E.2).
     multiplier = min(1, Floor + (1 - Floor) exp((V - C) / (2 (1 - Floor) AddOn^aggregate)))  (CRE52.23, Floor 5 percent)
     AddOn^aggregate = the sum of the five asset-class add-ons (CRE52.24 to CRE52.25)
 
-with the supervisory duration (CRE52.34), delta (CRE52.38 to CRE52.41), maturity factor (CRE52.48, CRE52.52), the
-interest-rate maturity buckets and offset formula (CRE52.57), FX per currency pair (CRE52.59), credit and equity
-entity aggregation (CRE52.61, CRE52.66), commodity hedging sets (CRE52.70) and the supervisory parameters of CRE52.72
-Table 2 as module data. Every intermediate value is a field of a result, so the CRE99 worked examples (CRE99.20 to
-CRE99.97) are checked step by step from their trades. Money is in one currency the caller states; times are years;
-MPoR is in business days, 250 to the year (CRE52.52). The engine computes and states no compliance claim. Not
-implemented (stated limits): the CRE52.40 shift of the option strike and price for negative rates, FX and commodity
-options vega, basis and volatility transactions, and the CRE52.58 to CRE52.60 sign rules of FX trades beyond the
-signed effective notional the caller passes.
+with the supervisory duration (CRE52.34), delta (CRE52.38 to CRE52.41), maturity factor (CRE52.48, the remaining
+maturity floored at ten business days; CRE52.52), the interest-rate maturity buckets and offset formula (CRE52.57), FX
+per currency pair (CRE52.59), credit and equity entity aggregation (CRE52.61, CRE52.66), commodity hedging sets
+(CRE52.70) and the supervisory parameters of CRE52.72 Table 2 as module data. Every intermediate value is a field of a
+result, so the CRE99 worked examples (CRE99.20 to CRE99.97) are checked step by step from their trades. Money is in
+one currency the caller states; times are years; MPoR is in business days, 250 to the year (CRE52.52). The engine
+computes and states no compliance claim. Not implemented (stated limits): the CRE52.40 shift of the option strike and
+price for negative rates, FX and commodity options vega, basis and volatility transactions, and the CRE52.58 to
+CRE52.60 sign rules of FX trades beyond the signed effective notional the caller passes.
 """
 
 from __future__ import annotations
@@ -136,11 +136,12 @@ def supervisory_delta_tranche(attachment: float, detachment: float, is_long: boo
 
 
 def maturity_factor(maturity_years: float, mpor_business_days: int | None = None) -> float:
-    """CRE52.48 unmargined sqrt(min(M, 1)); CRE52.52 margined 1.5 sqrt(MPoR / 250). The 10 day MPoR floor is the
-    caller's."""
+    """CRE52.48 unmargined sqrt(min(max(M, 10 / 250), 1)): the remaining maturity is floored at ten business days
+    ("floored at ten business days"), so M = 0 and every M below 0.04 years give sqrt(0.04) = 0.2 (1.5.0 returned
+    sqrt(M)); CRE52.52 margined 1.5 sqrt(MPoR / 250). The 10 day MPoR floor of the margined case is the caller's."""
     m = _nonnegative("maturity_years", maturity_years)
     if mpor_business_days is None:
-        return math.sqrt(min(m, 1.0))
+        return math.sqrt(min(max(m, 10.0 / BUSINESS_DAYS_PER_YEAR), 1.0))
     mpor = _finite("mpor_business_days", mpor_business_days)
     if mpor <= 0.0:
         raise ValueError(f"mpor_business_days must be positive, got {mpor_business_days!r}")

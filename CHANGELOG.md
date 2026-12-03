@@ -4,6 +4,12 @@ All notable changes are recorded here, newest first, following
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions use the display form `X.XX.XXX`; the package
 metadata carries the PEP 440 form (`0.01.000` is `0.1.0`).
 
+## [Unreleased]
+
+### Fixed
+
+- `regulatory.sa_ccr.maturity_factor` floors the remaining maturity of an unmargined transaction at ten business days (CRE52.48: "the lesser of one year and the remaining maturity of the derivative contract, floored at ten business days"; issue 70, BL-140). The factor is `sqrt(min(max(M, 10 / BUSINESS_DAYS_PER_YEAR), 1))`; 1.5.0 returned `sqrt(min(M, 1))`. Only an unmargined transaction with less than ten business days (0.04 years) left changes: at `M = 0.01` the factor is 0.2 where 1.5.0 returned 0.1, and at `M = 0` it is 0.2. What does not move: every maturity at or above the floor (2,500 maturities from 0.04 to 40 years return exactly the 1.5.0 value), the margined branch (`mpor_business_days` given: every MPoR from 1 to 60 at three maturities, and its refusals), the supervisory duration, the bucket and the adjusted notional (they read the trade's own dates), every golden of the tests and the CRE99 worked netting sets. A behaviour corrected to the rule it documents, so a minor release. Tests: `tests/regulatory/test_reg_sa_ccr_maturity_floor.py` (the values at `M` = 0, 0.01, 0.02 and 0.04; equality with `sqrt(M)` above the floor; the 1.5.0 formula on the grid; monotonicity across the floor; a trade with five business days left getting the factor of one with ten through `ir_addon`; the refusals). Page: `docs/regulatory/u9/03_sa-ccr.md`; requirement RV-911.
+
 ## [1.05.000] - 2026-11-16
 
 A minor release: names are added, none removed or changed (`docs/api-policy.md`); a call that uses no new name returns what 1.4.0 returned.

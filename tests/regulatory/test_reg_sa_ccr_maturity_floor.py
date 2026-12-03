@@ -49,7 +49,7 @@ def test_nothing_at_or_above_the_floor_moved_and_the_margined_branch_is_unchange
 def test_the_factor_is_non_decreasing_across_the_floor():
     grid = [i / 10000 for i in range(0, 15001)]
     values = [s.maturity_factor(m) for m in grid]
-    assert all(a <= b for a, b in zip(values, values[1:]))
+    assert all(a <= b for a, b in zip(values, values[1:], strict=False))
     assert values[0] == values[int(FLOOR * 10000)] == math.sqrt(FLOOR)
     assert values[-1] == 1.0 and values[0] < values[-1]
 
@@ -85,5 +85,5 @@ def test_the_refusals_are_unchanged():
 def test_the_floor_is_not_a_literal():
     import inspect
 
-    source = inspect.getsource(s.maturity_factor)
+    source = inspect.getsource(s.maturity_factor).split('"""')[-1]  # the code, not the docstring
     assert re.search(r"10(\.0)?\s*/\s*BUSINESS_DAYS_PER_YEAR", source) and "0.04" not in source
